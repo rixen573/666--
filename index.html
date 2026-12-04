@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Решатель задач по C++</title>
+<style>
+:root{
+  --bg:#f5f6f8;--surface:#fff;--ink:#14161a;--muted:#6a707b;--line:#e1e4e9;
+  --accent:#2f4bff;--accent-ink:#fff;--code-bg:#0f1218;--code-ink:#d7dce5;
+  --k:#7aa2ff;--t:#5fd1c0;--s:#f0b16b;--c:#6b7385;--n:#e58fb4;--p:#b79cff;--f:#e8d58a;
+  --err:#c62828;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0c0e12;--surface:#14171d;--ink:#eceff4;--muted:#8d95a3;--line:#252a33;
+    --accent:#7d92ff;--accent-ink:#0c0e12;--code-bg:#090b0f;--err:#ff8a80}
+}
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:28px 20px 80px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:36px}
+h1{font-size:1.15rem;font-weight:650;margin:0;letter-spacing:-.01em}
+h1 span{color:var(--muted);font-weight:450}
+button{font:inherit;cursor:pointer}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:7px 14px}
+.ghost:hover{border-color:var(--muted)}
+.lead{font-size:clamp(1.7rem,4.5vw,2.4rem);line-height:1.15;letter-spacing:-.025em;font-weight:700;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 24px}
+textarea{width:100%;min-height:240px;resize:vertical;padding:18px;border:1px solid var(--line);
+  border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;line-height:1.55}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.primary{background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;padding:13px 26px;font-weight:600}
+.primary:disabled{opacity:.55;cursor:wait}
+.hint{color:var(--muted);font-size:.88rem}
+#err{color:var(--err);margin-top:14px;white-space:pre-wrap}
+#result{margin-top:36px}
+.codebox{background:var(--code-bg);border-radius:14px;overflow:hidden}
+.codebar{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 16px;
+  color:#8d95a3;font-size:.85rem;border-bottom:1px solid #1f2430}
+.codebar button{background:#1b202b;color:#d7dce5;border:0;border-radius:8px;padding:6px 12px;font-size:.85rem}
+.codebar button:hover{background:#252c3a}
+pre{margin:0;padding:18px;overflow-x:auto;color:var(--code-ink);
+  font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:4}
+#code:empty::before{content:"Здесь появится решение. Можно вставить сюда и свой код на C++ и запустить его.";color:#6b7385;font-style:italic}
+#code{display:block;outline:none;min-height:1.6em}
+.k{color:var(--k)}.t{color:var(--t)}.s{color:var(--s)}.c{color:var(--c);font-style:italic}
+.n{color:var(--n)}.p{color:var(--p)}.f{color:var(--f)}
+.runbox{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.runbox h2{font-size:1rem;margin:0 0 10px}
+.runbox textarea{min-height:70px;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:12px}
+.runbox .row{margin-top:12px}
+#runout{margin:14px 0 0;padding:14px;background:var(--bg);border-radius:10px;white-space:pre-wrap;
+  font:13.5px/1.55 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+#runout:empty{display:none}
+#notice{margin-top:14px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+#notice[hidden]{display:none}#notice h3{margin:0 0 6px;font-size:1rem}#notice p{margin:0 0 8px}#notice p:last-child{margin:0}
+#hintbox:empty{display:none}
+#hintbox{margin-top:12px;padding:12px 14px;border-radius:10px;font-size:.92rem;background:color-mix(in srgb,var(--accent) 10%,transparent)}
+#fixbtn{margin-top:12px}#fixout{margin-top:12px}#fixout p{margin:0 0 8px}
+.expl{margin-top:24px;padding:20px 22px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.expl h2{font-size:1rem;margin:0 0 8px}
+.expl p{margin:0 0 10px}.expl p:last-child{margin:0}
+.expl code{background:var(--bg);padding:1px 6px;border-radius:6px;font:.88em ui-monospace,Menlo,Consolas,monospace}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);
+  padding:24px;width:min(460px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{margin:0 0 16px;font-size:1.1rem}
+label{display:block;font-size:.85rem;color:var(--muted);margin:14px 0 5px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+  background:var(--bg);color:var(--ink);font:inherit}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;
+  border-radius:50%;animation:r .7s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>C++ <span>решатель</span></h1>
+    <button class="ghost" id="openSet">Настройки API</button>
+  </header>
+
+  <h2 class="lead">Вставьте условие — получите решение на C++</h2>
+  <p class="sub">Код с подсветкой и короткое объяснение на русском.</p>
+
+  <textarea id="task" placeholder="Например: Дан массив из n целых чисел. Найдите длину самой длинной возрастающей подпоследовательности. 1 ≤ n ≤ 100000."></textarea>
+  <div class="row">
+    <button class="primary" id="solve">Решить задачу</button>
+    <span class="hint">Ctrl + Enter — быстрый запуск</span>
+  </div>
+  <div id="err" role="alert"></div>
+  <div id="notice" hidden></div>
+
+  <section id="result">
+    <div class="codebox">
+      <div class="codebar"><span>C++ · код можно редактировать</span><button id="copy">Скопировать код</button></div>
+      <pre><code id="code" spellcheck="false" autocapitalize="off"></code></pre>
+    </div>
+    <div class="runbox">
+      <h2>Запуск программы</h2>
+      <textarea id="stdin" placeholder="Входные данные (stdin), если программа что-то читает"></textarea>
+      <div class="row"><button class="primary" id="run" style="padding:10px 22px">Скомпилировать и запустить</button>
+        <span class="hint">GCC, C++17, через сервис Wandbox</span></div>
+      <pre id="runout"></pre>
+      <div id="hintbox"></div><button class="ghost" id="fixbtn" hidden>Объяснить ошибку</button><div id="fixout"></div>
+    </div>
+    <div class="expl" id="explBox" hidden><h2>Объяснение</h2><div id="expl"></div></div>
+  </section>
+</div>
+
+<dialog id="dlg">
+  <h2>Настройки API</h2>
+  <label for="prov">Провайдер</label>
+  <select id="prov"></select>
+  <label for="key">API-ключ</label>
+  <input id="key" type="password" autocomplete="off" placeholder="Вставьте ключ">
+  <label for="model">Модель</label>
+  <input id="model">
+  <div id="urlBox"><label for="url">Адрес API (OpenAI-совместимый)</label><input id="url" placeholder="https://.../v1/chat/completions"></div>
+  <label for="proxy">Прокси-адрес (необязательно)</label>
+  <input id="proxy" placeholder="https://имя.аккаунт.workers.dev">
+  <p class="hint" id="provHint" style="margin:14px 0 0"></p>
+  <p class="hint" style="margin:8px 0 0">Ключ хранится только в вашем браузере.</p>
+  <div class="actions">
+    <button class="ghost" id="cancel">Закрыть</button>
+    <button class="primary" id="save" style="padding:9px 20px">Сохранить</button>
+  </div>
+</dialog>
+
+<script>
+// Вставьте сюда адрес вашего воркера, например "https://cpp-proxy.ваш-аккаунт.workers.dev"
+const DEFAULT_PROXY = location.hostname.endsWith(".netlify.app") ? "/api" : "";
+const HOSTKEY = {"api.groq.com":"groq","generativelanguage.googleapis.com":"gemini","openrouter.ai":"openrouter","api.openai.com":"openai","api.anthropic.com":"anthropic"};
+const PROVIDERS = {
+  groq:{name:"Groq (бесплатный тариф)",url:"https://api.groq.com/openai/v1/chat/completions",model:"openai/gpt-oss-120b",hint:"Бесплатный ключ: console.groq.com"},
+  gemini:{name:"Google Gemini (бесплатный тариф)",url:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",model:"gemini-3.7-flash",hint:"Бесплатный ключ: aistudio.google.com"},
+  openrouter:{name:"OpenRouter (есть бесплатные модели)",url:"https://openrouter.ai/api/v1/chat/completions",model:"deepseek/deepseek-chat-v3-0324:free",hint:"Ключ: openrouter.ai. Бесплатные модели имеют суффикс :free, список меняется."},
+  openai:{name:"OpenAI",url:"https://api.openai.com/v1/chat/completions",model:"gpt-4o-mini",hint:"Ключ: platform.openai.com"},
+  anthropic:{name:"Anthropic Claude",url:"https://api.anthropic.com/v1/messages",model:"claude-sonnet-4-6",hint:"Ключ: console.anthropic.com"},
+  custom:{name:"Свой OpenAI-совместимый адрес",url:"",model:"",hint:"Подойдёт любой сервис с форматом chat/completions, в том числе локальный."}
+};
+const $ = id => document.getElementById(id);
+let cfg = {provider:"groq",key:"",model:"",url:"",proxy:""};
+try { cfg = Object.assign(cfg, JSON.parse(localStorage.getItem("cppSolverCfg") || "{}")); } catch(e){}
+
+if (["llama-3.3-70b-versatile","gemini-2.0-flash"].includes(cfg.model)) cfg.model = "";
+for (const [id,p] of Object.entries(PROVIDERS)) $("prov").add(new Option(p.name,id));
+
+function fillDialog(){
+  const p = PROVIDERS[$("prov").value];
+  $("urlBox").hidden = $("prov").value !== "custom";
+  $("provHint").textContent = p.hint;
+}
+$("prov").onchange = () => {
+  const p = PROVIDERS[$("prov").value];
+  $("model").value = p.model; $("url").value = p.url; fillDialog();
+};
+$("openSet").onclick = () => {
+  $("prov").value = cfg.provider; $("key").value = cfg.key; $("proxy").value = cfg.proxy || "";
+  $("model").value = cfg.model || PROVIDERS[cfg.provider].model;
+  $("url").value = cfg.url || PROVIDERS[cfg.provider].url;
+  fillDialog(); $("dlg").showModal();
+};
+$("cancel").onclick = () => $("dlg").close();
+$("save").onclick = () => {
+  cfg = {provider:$("prov").value,key:$("key").value.trim(),model:$("model").value.trim(),url:$("url").value.trim(),proxy:$("proxy").value.trim()};
+  try { localStorage.setItem("cppSolverCfg", JSON.stringify(cfg)); } catch(e){}
+  $("dlg").close();
+};
+
+const SYSTEM = "Ты опытный преподаватель олимпиадного программирования. Сначала оцени условие. " +
+  "Если это не задача по программированию или алгоритмам, текст бессмысленный, слишком расплывчатый либо не хватает важных данных (что дано, что нужно найти, формат ввода и вывода, ограничения) — НЕ пиши код. " +
+  "Тогда начни ответ со слова НЕКОРРЕКТНО: а на следующих строках по-русски коротко объясни, что не так, и предложи 2-3 конкретных уточнения или пример хорошей формулировки. " +
+  "Если условие допустимо, реши его на C++17. Мелкие пробелы закрывай разумными допущениями и называй их в объяснении. " +
+  "Ответ при решении строго в формате: один блок кода ```cpp с полным компилируемым решением (с #include, быстрым вводом-выводом и комментариями на русском в ключевых местах), " +
+  "затем краткое объяснение на русском: идея, сложность по времени и памяти. Без лишних вступлений.";
+
+async function ask(task, system = SYSTEM){
+  const p = PROVIDERS[cfg.provider];
+  const url = cfg.provider === "custom" ? cfg.url : (cfg.url && cfg.provider===$("prov").value ? cfg.url : p.url);
+  const model = cfg.model || p.model;
+  const px = u => {
+    const base = cfg.proxy || DEFAULT_PROXY; if (!base) return u;
+    const x = new URL(u), k = HOSTKEY[x.hostname]; if (!k) return u;
+    return base.replace(/\/+$/,"") + "/" + k + x.pathname + x.search;
+  };
+  if (cfg.provider === "gemini") {
+    const gu = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(cfg.key);
+    const r = await fetch(px(gu),{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({systemInstruction:{parts:[{text:system}]},
+        contents:[{role:"user",parts:[{text:task}]}],generationConfig:{temperature:0.2}})});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw apiErr(r, d);
+    return (d.candidates?.[0]?.content?.parts || []).map(x => x.text || "").join("");
+  }
+  if (cfg.provider === "anthropic") {
+    const r = await fetch(px(PROVIDERS.anthropic.url),{method:"POST",headers:{
+      "Content-Type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01",
+      "anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model,max_tokens:3000,system:system,messages:[{role:"user",content:task}]})});
+    const d = await r.json();
+    if (!r.ok) throw apiErr(r, d);
+    return d.content.map(b => b.text || "").join("");
+  }
+  const r = await fetch(px(url),{method:"POST",headers:{
+    "Content-Type":"application/json","Authorization":"Bearer " + cfg.key},
+    body:JSON.stringify({model,temperature:0.2,messages:[{role:"system",content:system},{role:"user",content:task}]})});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw apiErr(r, d);
+  return d.choices?.[0]?.message?.content || "";
+}
+
+const getCode = () => $("code").innerText.replace(/\u00a0/g," ");
+(function(){
+  const c = $("code");
+  c.contentEditable = "plaintext-only";
+  if (c.contentEditable !== "plaintext-only") c.contentEditable = "true";
+  c.addEventListener("blur", () => { c.innerHTML = highlight(getCode()); });
+  c.addEventListener("keydown", e => {
+    if (e.key === "Tab") { e.preventDefault(); document.execCommand("insertText", false, "    "); }
+  });
+})();
+const apiErr = (r, d) => { const e = new Error(d.error?.message || d[0]?.error?.message || ("Ошибка " + r.status)); e.status = r.status; return e; };
+function friendly(e){
+  if (e instanceof TypeError) return "Нет соединения с сервером API. Проверьте интернет, отключите блокировщик рекламы и убедитесь, что провайдер доступен в вашем регионе.";
+  const st = e.status;
+  const tip = st === 401 || st === 403 ? "Проверьте API-ключ в настройках: он должен быть скопирован целиком, без пробелов, и относиться к выбранному провайдеру."
+    : st === 404 ? "Такой модели нет у провайдера. В настройках впишите актуальное название модели (список есть в документации провайдера)."
+    : st === 429 ? "Достигнут лимит бесплатных запросов. Подождите минуту и повторите или выберите другую модель."
+    : st === 413 ? "Условие слишком длинное. Сократите текст и попробуйте снова."
+    : st === 400 ? "Запрос отклонён. Проверьте название модели и длину условия."
+    : st >= 500 ? "Сервис провайдера временно недоступен. Повторите через пару минут." : "";
+  return "Не получилось: " + e.message + (tip ? "\n\nЧто делать: " + tip : "");
+}
+const HINTS = [
+  [/was not declared|has not been declared/, "Имя не объявлено: проверьте опечатки, объявите переменную до использования, подключите нужный #include или добавьте std::."],
+  [/expected\s+['‘"]?;/, "Не хватает точки с запятой в этой или предыдущей строке."],
+  [/expected .* before|expected declaration|expected ['‘]\}/, "Проверьте скобки: возможно, одна из них не закрыта."],
+  [/no match for ['‘]?operator|invalid operands/, "Операция неприменима к этим типам: проверьте типы переменных."],
+  [/SIGSEGV|Segmentation/i, "Выход за границы массива или обращение к несуществующему элементу."],
+  [/SIGFPE|floating point/i, "Деление на ноль."],
+  [/SIGKILL|SIGXCPU|timed? ?out|time limit|Killed/i, "Программа работает слишком долго или занимает слишком много памяти: возможен бесконечный цикл."]
+];
+function showHints(t){
+  const h = HINTS.filter(([re, m]) => m && re.test(t)).map(x => x[1]);
+  $("hintbox").innerHTML = h.length ? "<strong>Подсказка:</strong> " + esc(h.join(" ")) : "";
+  $("fixbtn").hidden = !/Компилятор:|Сигнал|Код завершения/.test(t);
+  $("fixout").innerHTML = "";
+}
+const FIXSYS = "Ты преподаватель C++. Тебе дают код и результат его компиляции или запуска с ошибкой. Кратко, на русском, объясни причину и как исправить: укажи строку и покажи исправленный фрагмент в одинарных обратных кавычках. Не используй блоки кода и не переписывай всю программу.";
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const KW = "alignas|alignof|auto|break|case|catch|class|const|constexpr|continue|default|delete|do|else|enum|explicit|false|for|friend|goto|if|inline|namespace|new|noexcept|nullptr|operator|private|protected|public|return|sizeof|static|struct|switch|template|this|throw|true|try|typedef|typename|using|virtual|while|override|final";
+const TY = "void|bool|char|int|long|short|float|double|unsigned|signed|size_t|string|vector|map|set|unordered_map|unordered_set|multiset|pair|array|deque|queue|stack|priority_queue|bitset|list|tuple|ll|ull|int64_t|uint64_t|int32_t|uint32_t|cin|cout|cerr|endl|std";
+const RE = new RegExp("(\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)|(^[ \\t]*#[^\\n]*)|(\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*')|\\b(" + KW + ")\\b|\\b(" + TY + ")\\b|\\b(\\d[\\d.]*(?:e[+-]?\\d+)?[uUlLfF]*)\\b|\\b([A-Za-z_]\\w*)(?=\\s*\\()","gm");
+function highlight(src){
+  let out = "", last = 0, m;
+  RE.lastIndex = 0;
+  while ((m = RE.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    const cls = m[1] ? "c" : m[2] ? "p" : m[3] ? "s" : m[4] ? "k" : m[5] ? "t" : m[6] ? "n" : "f";
+    out += '<span class="' + cls + '">' + esc(m[0]) + "</span>";
+    last = m.index + m[0].length;
+  }
+  return out + esc(src.slice(last));
+}
+function renderText(t){
+  return t.trim().split(/\n{2,}/).map(par => "<p>" + esc(par)
+    .replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/`([^`]+)`/g,"<code>$1</code>")
+    .replace(/\n/g,"<br>") + "</p>").join("");
+}
+
+$("solve").onclick = async () => {
+  const task = $("task").value.trim();
+  $("err").textContent = ""; $("notice").hidden = true;
+  if (!task) { $("err").textContent = "Введите условие задачи."; return; }
+  if (!/[A-Za-zА-Яа-яЁё]{3,}/.test(task)) { $("err").textContent = "В тексте не видно слов. Опишите задачу словами: что дано и что нужно найти."; return; }
+  if (task.length < 10) { $("err").textContent = "Условие слишком короткое. Опишите, что дано, что нужно найти и какие есть ограничения."; return; }
+  if (!cfg.key && !cfg.proxy && !DEFAULT_PROXY) { $("err").textContent = "Добавьте API-ключ в настройках (кнопка справа вверху)."; return; }
+  const btn = $("solve"); btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Решаю…';
+  try {
+    const text = await ask(task);
+    const bad = text.match(/^[\s*#_>]*НЕКОРРЕКТНО[\s:*_#-]*([\s\S]*)/i);
+    const m = bad ? null : text.match(/```(?:cpp|c\+\+|cc)?\s*\n([\s\S]*?)```/i);
+    if (!m) {
+      const note = (bad ? bad[1] : text).trim();
+      $("notice").innerHTML = "<h3>Нужно уточнить условие</h3>" + renderText(note || "Не получилось разобрать условие. Опишите задачу подробнее: что дано, что нужно найти, ограничения.");
+      $("notice").hidden = false;
+      $("notice").scrollIntoView({behavior:"smooth",block:"nearest"});
+      return;
+    }
+    const rest = (text.slice(0, m.index) + text.slice(m.index + m[0].length)).replace(/^[\s\-*_#>]*(?:Объяснение|Пояснение)(?:\s+решения)?[\s:*_#\-]*/i,"");
+    $("code").innerHTML = highlight(m[1].trimEnd());
+    $("expl").innerHTML = renderText(rest || "Объяснение не получено.");
+    $("runout").textContent = ""; showHints("");
+    $("explBox").hidden = false;
+    $("result").hidden = false;
+    $("result").scrollIntoView({behavior:"smooth",block:"start"});
+  } catch (e) {
+    $("err").textContent = friendly(e);
+  } finally { btn.disabled = false; btn.textContent = "Решить задачу"; }
+};
+$("task").addEventListener("keydown", e => { if (e.ctrlKey && e.key === "Enter") $("solve").click(); });
+async function runWandbox(code, stdin){
+  const r = await fetch("https://wandbox.org/api/compile.json",{method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({compiler:"gcc-head",code,stdin,"compiler-option-raw":"-std=c++17\n-O2",save:false})});
+  if (!r.ok) throw new Error("Wandbox: ошибка " + r.status);
+  const d = await r.json();
+  let t = "";
+  if (d.compiler_error) t += "Компилятор:\n" + d.compiler_error + "\n";
+  if (d.program_output) t += d.program_output;
+  if (d.program_error) t += "\n[stderr]\n" + d.program_error;
+  if (d.signal) t += "\nСигнал: " + d.signal;
+  if (d.status !== undefined && String(d.status) !== "0") t += "\nКод завершения: " + d.status;
+  return t;
+}
+async function runGodbolt(code, stdin){
+  const r = await fetch("https://godbolt.org/api/compiler/g132/compile",{method:"POST",
+    headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body:JSON.stringify({source:code,options:{userArguments:"-std=c++17 -O2",
+      executeParameters:{args:[],stdin},compilerOptions:{executorRequest:true},filters:{execute:true}}})});
+  if (!r.ok) throw new Error("Compiler Explorer: ошибка " + r.status);
+  const d = await r.json();
+  const j = a => (a || []).map(x => x.text).join("\n");
+  const b = d.buildResult || {};
+  let t = "";
+  if (d.didExecute === false || (b.code && b.code !== 0)) t += "Компилятор:\n" + j(b.stderr || d.stderr) + "\n";
+  t += j(d.stdout);
+  if (d.stderr && d.didExecute !== false && !(b.code && b.code !== 0)) t += "\n[stderr]\n" + j(d.stderr);
+  if (d.code) t += "\nКод завершения: " + d.code;
+  return t;
+}
+$("run").onclick = async () => {
+  const b = $("run"), out = $("runout"), code = getCode(), stdin = $("stdin").value;
+  b.disabled = true; b.innerHTML = '<span class="spin"></span>Компиляция…'; out.textContent = "";
+  try {
+    if (!code.trim()) throw new Error("Блок кода пуст: сначала получите решение или вставьте свой код.");
+    let t;
+    try { t = await runWandbox(code, stdin); }
+    catch (e) { if (!(e instanceof TypeError)) throw e; t = await runGodbolt(code, stdin); }
+    out.textContent = t.trim() || "(пустой вывод)"; showHints(t);
+  } catch (e) {
+    out.textContent = e instanceof TypeError
+      ? "Не удалось связаться ни с Wandbox, ни с Compiler Explorer. Проверьте интернет, блокировщики рекламы и доступность этих сайтов в вашей сети."
+      : "Не получилось: " + e.message;
+  } finally { b.disabled = false; b.textContent = "Скомпилировать и запустить"; }
+};
+$("fixbtn").onclick = async () => {
+  if (!cfg.key && !cfg.proxy && !DEFAULT_PROXY) { $("fixout").textContent = "Для объяснения нужен API-ключ: добавьте его в настройках."; return; }
+  const b = $("fixbtn"); b.disabled = true; b.textContent = "Разбираю…";
+  try {
+    const txt = await ask("Код:\n" + getCode() + "\n\nРезультат запуска:\n" + $("runout").textContent, FIXSYS);
+    $("fixout").innerHTML = renderText(txt);
+  } catch (e) { $("fixout").textContent = friendly(e); }
+  finally { b.disabled = false; b.textContent = "Объяснить ошибку"; }
+};
+$("copy").onclick = async () => {
+  const b = $("copy");
+  try { await navigator.clipboard.writeText(getCode()); b.textContent = "Скопировано"; }
+  catch(e){ const r = document.createRange(); r.selectNodeContents($("code")); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = "Выделено — нажмите Ctrl+C"; }
+  setTimeout(() => b.textContent = "Скопировать код", 1800);
+};
+</script>
+</body>
+</html>
